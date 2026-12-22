@@ -1,0 +1,186 @@
+/* ==========================================================================
+   نرد تي — زر اللغة وزر الألوان، ألوان الليل، وتعديلات الإنجليزي.
+   ينحط بعد style.css وscene.css ويعدّل عليها من برّا. المنطق في js/lang.js
+     html[data-theme="dark"]  = المحل بالليل
+     html[dir="ltr"]          = المنيو بالإنجليزي
+   ========================================================================== */
+
+/* ==========================================================================
+   الزرّين فوق اللوحة: على جدار المحل، بنفس شكل أزرار التواصل الدائرية
+   ========================================================================== */
+.hero-tools{
+  position:absolute; z-index:4; top:calc(12px + env(safe-area-inset-top)); left:14px; right:14px;
+  display:flex; justify-content:space-between; pointer-events:none;
+}
+.icon-circle.hero-tool{position:relative;width:46px;height:46px;padding:0;pointer-events:auto;cursor:pointer;font:800 1.02rem/1 var(--sans);letter-spacing:.02em}
+.hero-tool > *{grid-area:1/1}
+.hero-tool svg{transition:transform .6s var(--ease-spring), opacity .3s var(--ease-out)}
+html:not(.js) .hero-tools{display:none}
+.js .hero:not(.is-lit) .hero-tools{opacity:0}
+.hero.is-lit .hero-tools{animation:rise .8s var(--ease-out) 1.3s both}
+/* الزر يعرض اللي بتروح له: EN والمنيو عربي، و«عربي» والمنيو إنجليزي. قمر بالنهار وشمس بالليل */
+html[lang="en"] .hero-tool__en,html:not([lang="en"]) .hero-tool__ar{display:none}
+.hero-tool__ar{padding-bottom:2px}
+.hero-tool .ico-sun{opacity:0;transform:rotate(-90deg) scale(.4)}
+[data-theme="dark"] .hero-tool .ico-sun{opacity:1;transform:none}
+[data-theme="dark"] .hero-tool .ico-moon{opacity:0;transform:rotate(90deg) scale(.4)}
+
+/* الجوال: مكان للزرّين فوق اللوحة عشان ما يغطونها. والجوال القصير العريض لوحته أصغر، فالزرّين جنبها */
+@media (max-width:767.98px){.hero{padding-top:calc(66px + env(safe-area-inset-top))}}
+@media (min-width:380px) and (max-width:767.98px) and (max-height:700px){.hero{padding-top:14px}}
+@media (min-width:768px){.hero-tools{top:22px;left:28px;right:28px}}
+
+/* الليل ينتشر من الزر على الشاشة، واللغة تتبدل بنعومة */
+html[data-flip]::view-transition-old(root),html[data-flip]::view-transition-new(root){mix-blend-mode:normal}
+html[data-flip="theme"]::view-transition-old(root){animation:none}
+html[data-flip="theme"]::view-transition-new(root){animation:flip-spread .8s var(--ease-quart) both}
+html[data-flip="lang"]::view-transition-old(root),html[data-flip="lang"]::view-transition-new(root){animation-duration:.3s}
+@keyframes flip-spread{from{clip-path:circle(0 at var(--flip-x) var(--flip-y))}to{clip-path:circle(var(--flip-r) at var(--flip-x) var(--flip-y))}}
+
+/* ==========================================================================
+   الليل
+   ========================================================================== */
+[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#1B110B; --page-lo:#130B07; --line:#7A5940;
+  --ink:#F7EBD9; --ink-soft:#D2BCA0; --photo-bg:#33231A;
+  --card:#291B12; --card-line:#543A29; --raise:#38271B; --hair:rgba(255,222,176,.2);
+  --gold:#EBC894; --gold-ink:#2A1710;
+}
+[data-theme="dark"] .skip{background:var(--gold);color:var(--gold-ink)}
+
+/* ---------- الواجهة: الجدار غامق، والحروف كريمية مضوية مثل لوحتهم الخشبية ---------- */
+[data-theme="dark"] .hero{
+  --wall-hi:#2C1D13; --wall-mid:#24170F; --wall-lo:#1D120B;
+  background:
+    radial-gradient(60% 42% at 50% 17%, rgba(255,160,70,.27), rgba(255,160,70,0) 72%),
+    linear-gradient(180deg, var(--wall-hi) 0, var(--wall-mid) 46%, var(--wall-lo) 100%);
+}
+[data-theme="dark"] .sign__letters{fill:var(--cream-50)}
+[data-theme="dark"] .hero.is-lit .sign__letters{animation:sign-on 1.4s linear .3s both}
+[data-theme="dark"] .icon-circle{border-color:rgba(255,225,176,.4);background:rgba(255,225,176,.09);color:#FBEBD0}
+@media (hover:hover){[data-theme="dark"] .icon-circle:hover{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}}
+
+/* المشهد: الجدار والأرضية والسطح بالليل، والناس والأكل على طبيعتهم تحت السبوتات */
+/* جدران المحل وأرضيته بالليل: الجنبين أغمق من الجدار اللي عليه السبوتات */
+[data-theme="dark"] #wallG stop{stop-color:#21150D}
+[data-theme="dark"] #wallG stop:last-child{stop-color:#1A100A}
+[data-theme="dark"] #sideL stop{stop-color:#0F0805}
+[data-theme="dark"] #sideR stop{stop-color:#0F0805}
+[data-theme="dark"] #sideR stop:nth-child(3){stop-color:#35251A}
+[data-theme="dark"] #sideR stop:nth-child(4){stop-color:#241810}
+[data-theme="dark"] .skirt{fill:#46342A}
+[data-theme="dark"] .skirt-edge{stroke:#77604F}
+[data-theme="dark"] .spot-pools{opacity:.5}
+[data-theme="dark"] #poolG stop{stop-color:#FFC98C}
+[data-theme="dark"] #coneG stop{stop-color:#FFD7A0}
+[data-theme="dark"] #topG stop{stop-color:#E6D8C2}
+[data-theme="dark"] #topG stop:last-child{stop-color:#A8967D}
+[data-theme="dark"] #service-floor stop{stop-color:#3A291D}
+[data-theme="dark"] #service-floor stop:last-child{stop-color:#241810}
+
+/* ---------- شريط الأقسام ---------- */
+[data-theme="dark"] .shelf{background:rgba(27,17,11,.94);border-bottom-color:rgba(255,214,160,.16)}
+[data-theme="dark"] .chip{background:var(--raise);border-color:#5E432F;color:#F3E2C8}
+@media (hover:hover){[data-theme="dark"] .chip:hover{background:#453022;border-color:#8F6C4E}}
+[data-theme="dark"] .chip[aria-current="true"]{background:var(--gold);border-color:var(--gold);color:var(--gold-ink)}
+[data-theme="dark"] .shelf__home .mark,[data-theme="dark"] .sec__orn .mark,[data-theme="dark"] .receipt__head .mark{background:var(--cream-100)}
+[data-theme="dark"] .shelf__home .mark i,[data-theme="dark"] .sec__orn .mark i,[data-theme="dark"] .receipt__head .mark i{background:var(--walnut-600)}
+
+/* ---------- الأقسام والبطاقات ---------- */
+[data-theme="dark"] .sec h2,[data-theme="dark"] .follow__title{color:#FBEBD0}
+[data-theme="dark"] .pcard,[data-theme="dark"] .lcard{border-color:var(--card-line);background:var(--card);box-shadow:0 12px 26px -14px rgba(0,0,0,.75)}
+[data-theme="dark"] .pcard__media{background:var(--photo-bg)}
+[data-theme="dark"] .photo--none{background:radial-gradient(circle at 50% 35%, #4A3425, #33231A)}
+[data-theme="dark"] .photo--none .mark{box-shadow:inset 0 0 0 2px var(--gold)}
+[data-theme="dark"] .photo--none .mark i{background:var(--gold)}
+[data-theme="dark"] .row{border-bottom-color:var(--hair)}
+/* الصورة: خلفيتها الفاتحة تدفى وتغمق ناحية الأطراف كأنها تحت لمبات المحل، والأكل في النص بلونه الطبيعي */
+[data-theme="dark"] .pcard__media,[data-theme="dark"] .pdlg__media{isolation:isolate}
+[data-theme="dark"] .pcard__media::after,[data-theme="dark"] .pdlg__media::after{
+  content:""; position:absolute; inset:0; z-index:1; pointer-events:none; mix-blend-mode:multiply;
+  background:
+    linear-gradient(180deg, #fff 74%, #9A7250 100%),
+    radial-gradient(84% 84% at 50% 48%, #FFF8EE 34%, #DDBB95 68%, #7A5332 100%);
+  background-blend-mode:multiply;
+}
+
+/* الأزرار: كريمي ذهبي على البني، والمختار أحمر السجادة */
+[data-theme="dark"] .qty{background:var(--gold);color:var(--gold-ink)}
+[data-theme="dark"] .qty:not([data-n="0"]){background:var(--carpet-hi);color:var(--cream-50)}
+[data-theme="dark"] .tray:not(.is-in) .qty:not([data-n="0"]){background:var(--gold);color:var(--gold-ink)}
+[data-theme="dark"] .tray__more.is-over{color:var(--led)}
+[data-theme="dark"] .seg{background:#1D120B}
+[data-theme="dark"] .seg__thumb{background:var(--gold);box-shadow:none}
+[data-theme="dark"] .seg__btn[aria-pressed="true"],[data-theme="dark"] .seg__btn[aria-pressed="true"] .seg__price{color:var(--gold-ink)}
+[data-theme="dark"] .seg__badge{background:var(--carpet-hi);box-shadow:0 0 0 2px var(--card)}
+[data-theme="dark"] .seg--bread{box-shadow:inset 0 0 0 1px var(--card-line)}
+[data-theme="dark"] .addon{background:var(--raise);box-shadow:inset 0 0 0 1.5px var(--line);color:#F3E2C8}
+@media (hover:hover){[data-theme="dark"] .addon:hover{box-shadow:inset 0 0 0 2px var(--gold)}}
+[data-theme="dark"] .addon.is-in{background:var(--carpet-hi);box-shadow:none;color:var(--cream-50)}
+[data-theme="dark"] .addons__price,[data-theme="dark"] .pick__by{color:var(--led)}
+[data-theme="dark"] .look-tag{background:var(--carpet-hi)}
+[data-theme="dark"] .btn--walnut{background:var(--gold);color:var(--gold-ink);box-shadow:0 3px 0 #8A6540}
+@media (hover:hover){[data-theme="dark"] .btn--walnut:hover{background:#F5D9AE}}
+[data-theme="dark"] .btn--line{color:#F3E2C8}
+@media (hover:hover){[data-theme="dark"] .btn--line:hover{background:rgba(255,222,176,.09)}}
+
+/* ---------- النرد ---------- */
+[data-theme="dark"] .pick,[data-theme="dark"] .tray{background:var(--card);box-shadow:inset 0 0 0 1px var(--card-line), 0 2px 0 rgba(0,0,0,.4)}
+[data-theme="dark"] .tray__line{border-top-color:var(--hair)}
+[data-theme="dark"] .tray__foot{border-top-color:var(--line)}
+[data-theme="dark"] .tray__undo{color:var(--led)}
+[data-theme="dark"] .tray__add.is-in{background:var(--carpet-hi);color:var(--cream-50);box-shadow:0 3px 0 var(--carpet-lo)}
+[data-theme="dark"] .noscript{background:var(--card)}
+
+/* ---------- الطلب وتفاصيل الصنف ---------- */
+[data-theme="dark"] .receipt::backdrop,[data-theme="dark"] .pdlg::backdrop{background:rgba(8,4,2,.76)}
+[data-theme="dark"] .receipt__paper{background:var(--card)}
+[data-theme="dark"] .pdlg__sheet{--sheet:var(--card)}
+[data-theme="dark"] .receipt__head{border-bottom-color:var(--line)}
+@media (hover:hover){[data-theme="dark"] .receipt__close:hover{background:rgba(255,222,176,.12)}}
+[data-theme="dark"] .line{border-bottom-color:var(--hair)}
+[data-theme="dark"] .pdlg__sheet{box-shadow:0 -10px 40px rgba(0,0,0,.6), inset 0 0 0 1px var(--card-line)}
+[data-theme="dark"] .pdlg__close{background:rgba(27,17,11,.9);box-shadow:0 0 0 1px rgba(255,222,176,.3), 0 2px 12px rgba(0,0,0,.4)}
+
+/* ---------- تابعنا ---------- */
+[data-theme="dark"] .follow__scene{background:radial-gradient(52% 44% at 50% 54%, rgba(255,170,80,.24), transparent 100%)}
+
+/* ==========================================================================
+   الإنجليزي: من اليسار لليمين، والعناوين بخط اللوحة
+   ========================================================================== */
+html[dir="ltr"] .sec h2,html[dir="ltr"] .follow__title,html[dir="ltr"] .foot__say{font-family:var(--didone);line-height:1.2;text-wrap:balance}
+html[dir="ltr"] .sec h2{font-size:clamp(1.95rem,7.6vw,2.6rem);margin-block:.14em .2em}
+/* اسم على سطر وجنبه اسم على سطرين: أزرار الأحجام تبقى على خط واحد */
+@media (min-width:700px){html[dir="ltr"] .sec-row .pcard__name:has(+ .seg){min-height:2.4em}}
+html[dir="ltr"] .pcard__head .pcard__name{font-size:clamp(1rem, 4.7vw, 1.1rem)}      /* جنب السعر، والاسم بالإنجليزي أطول */
+html[dir="ltr"] .seg__thumb{transform:translateX(calc(var(--i) * 100%))}
+html[dir="ltr"] .shelf__led{transform-origin:0 50%;background:linear-gradient(90deg, var(--led-deep), var(--led))}
+html[dir="ltr"] .addon{padding-inline:13px 15px}
+html[dir="ltr"] .addons--card .addon{padding-inline:10px 11px}
+html[dir="ltr"] .cartbar{padding-inline:12px 14px}
+/* أسماء الأحجام على الجوال: أول حرف كبير وواضح (S M L)، والاسم كامل لقارئ الشاشة وفي التفاصيل والطلب */
+@media (max-width:519.98px){
+  html[dir="ltr"] .pcard .seg__label{font-size:0;line-height:1.05}
+  html[dir="ltr"] .pcard .seg__label::first-letter{font-size:.98rem;font-weight:800}
+}
+/* الفوتر: الروابط تلتف */
+html[dir="ltr"] .foot__legal{grid-template-columns:minmax(0,1fr)}
+html[dir="ltr"] .pcard .qty[data-n="0"] .qty__plus::after{content:"Add"}
+html[dir="ltr"] .pdlg .qty[data-n="0"] .qty__plus::after{content:"Add to order"}
+html[dir="ltr"] .pdlg .qty[data-n="0"]{min-width:176px}
+/* زر الواتساب جنب السعر في جوال ضيق */
+@media (max-width:389.98px){html[dir="ltr"] .pdlg__wa{padding-inline:12px}}
+@media (max-width:359.98px){html[dir="ltr"] .pdlg__wa{padding-inline:8px;gap:6px;font-size:.92rem}}
+html[dir="ltr"] .lucky__text > *{text-wrap:balance}
+
+/* ==========================================================================
+   في اللغتين
+   ========================================================================== */
+/* نوع الخبز في نص زره */
+.seg--bread .seg__btn{align-content:center}
+/* نافذة التفاصيل على الكمبيوتر: أعرض شوي وفراغها أقل، فالصورة المربعة ما تدخل تحت الكلام لما يطول (الكنافة وخلية النحل) */
+@media (min-width:900px){
+  .pdlg{width:min(940px, calc(100% - 48px))}
+  .pdlg__body{padding-block:46px 20px}
+}

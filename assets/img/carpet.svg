@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <rect width="120" height="120" fill="#8E1420"/>
+  <!-- lattice -->
+  <path d="M60 4 116 60 60 116 4 60z" fill="none" stroke="#A31B2A" stroke-width="2.4"/>
+  <path d="M60 14 106 60 60 106 14 60z" fill="none" stroke="#760F1A" stroke-width="1.4"/>
+  <!-- centre medallion, stepped -->
+  <path d="M60 30h8v8h8v8h8v8h6v12h-6v8h-8v8h-8v8H52v-8h-8v-8h-8v-8h-6V54h6v-8h8v-8h8v-8z" fill="#7A101A"/>
+  <path d="M60 42 78 60 60 78 42 60z" fill="#A31B2A"/>
+  <path d="M60 51 69 60 60 69 51 60z" fill="#7A101A"/>
+  <circle cx="60" cy="60" r="2.6" fill="#C5384A"/>
+  <!-- corner medallions (complete across tiles) -->
+  <g fill="#7A101A">
+    <path d="M0 0h18L0 18z"/><path d="M120 0h-18l18 18z"/><path d="M0 120h18L0 102z"/><path d="M120 120h-18l18-18z"/>
+  </g>
+  <g fill="#A31B2A">
+    <path d="M0 0h8L0 8z"/><path d="M120 0h-8l8 8z"/><path d="M0 120h8L0 112z"/><path d="M120 120h-8l8-8z"/>
+  </g>
+  <!-- little stars on the edges -->
+  <g fill="#A31B2A">
+    <path d="M60 0l5 5-5 5-5-5z"/><path d="M60 120l5-5-5-5-5 5z"/><path d="M0 60l5-5 5 5-5 5z"/><path d="M120 60l-5-5-5 5 5 5z"/>
+  </g>
+</svg>

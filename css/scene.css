@@ -1,0 +1,195 @@
+/* ==========================================================================
+   مشهد الكاونتر: كاونتر المحل نفسه من صوره، والمعلمين والزبون عليه.
+   أربع رسمات فوق بعض بنفس المقاس: خلفية ثابتة، المعلمين، الكاونتر (ثابت)، والزبون واليدين.
+   الثابت ما ينرسم من جديد مع الحركة، فالمشهد يبقى سلس على الجوال.
+   ساعة وحدة مدتها 36 ثانية (--service-cycle) تقود القصة، والباقي في js/scene.js
+   ========================================================================== */
+
+/* ---------- المقاس: المشهد 1600×556 وحدة، و --bar-h طوله على الشاشة ---------- */
+.hero{
+  --service-cycle:36s;
+  --tag-bg:var(--walnut-900); --tag-ink:var(--cream-100); --tag-price:var(--led); --tag-line:rgba(255,214,160,.42); --tag-shadow:rgba(20,8,2,.75);
+  --motto-glow:rgba(255,205,140,.5); --motto-glow-end:rgba(255,205,140,0); --shop-off:#120903;
+  --bar-h:clamp(300px, 100vh - 330px, 367px);
+  padding-bottom:calc(var(--bar-h) + 54px);
+}
+@supports (height:100svh){ .hero{--bar-h:clamp(300px, 100svh - 330px, 367px)} }
+@media (min-width:768px){
+  /* --above: اللي فوق المشهد والشريط اللي تحته. الشعار يكبر مع عرض الشاشة (.sign في style.css) فيكبر معه، عشان يبان المشهد كامل من أول نظرة */
+  .hero{--above:max(335px, 141px + .605 * clamp(280px, 23vw, 400px));--bar-h:clamp(24vw, 100vh - var(--above), min(34.75vw, 720px));padding-bottom:calc(var(--bar-h) + 58px)}
+  @supports (height:100svh){ .hero{--bar-h:clamp(24vw, 100svh - var(--above), min(34.75vw, 720px))} }
+}
+/* will-change: المشهد على طبقة مستقلة، فحركته ما تعيد رسم اسم المحل وتوهجه كل لحظة */
+.hero-counter{
+  position:absolute; left:0; right:0; bottom:34px; z-index:1; will-change:transform;
+  overflow-x:auto; overflow-y:hidden; scrollbar-width:none; overscroll-behavior-x:contain; -webkit-overflow-scrolling:touch;
+}
+.hero-counter::-webkit-scrollbar{display:none}
+#shop-scene{position:relative;width:calc(var(--bar-h) * 1600 / 556);height:var(--bar-h);overflow:hidden}
+@media (min-width:768px){
+  .hero-counter{overflow:hidden}
+  #shop-scene{width:100%}
+}
+.scene-layer{position:absolute;inset:0;width:100%;height:100%;max-width:none;overflow:hidden;pointer-events:none;will-change:transform}
+.scene-fit{position:absolute;top:0;left:50%;height:100%;width:calc(var(--bar-h) * 1600 / 556);margin-left:calc(var(--bar-h) * -800 / 556);pointer-events:none}
+
+/* ---------- الشريط الخشبي تحت المشهد ---------- */
+.bar-motion-toggle{
+  position:absolute; z-index:3; bottom:1px; right:12px; min-height:32px; display:inline-flex; align-items:center; gap:6px;
+  padding:4px 10px; border:0; border-radius:8px; color:var(--cream-100); background:transparent; font:700 .82rem/1 var(--sans); cursor:pointer; white-space:nowrap;
+}
+@media (hover:hover){.bar-motion-toggle:hover{background:rgba(255,255,255,.08)}}
+.bar-pan-hint{position:absolute;z-index:3;left:14px;bottom:8px;margin:0;color:var(--tan);font-size:.8rem;font-weight:700;white-space:nowrap;pointer-events:none}
+.bar-pan-hint .on-wide{display:none}
+@media (min-width:768px){ .bar-pan-hint .on-phone{display:none} .bar-pan-hint .on-wide{display:inline} }
+
+/* ---------- لوحة خشبية صغيرة باسم القسم (--move يحركها عشان ما تطلع عن الشاشة، وراسها ثابت على الشي) ---------- */
+.scene-tag{
+  --move:0px; --tip:0px; position:absolute; display:flex; align-items:baseline; gap:7px; width:max-content; padding:6px 11px 7px; border-radius:9px; white-space:nowrap; line-height:1.1;
+  background:var(--tag-bg); box-shadow:inset 0 0 0 1px var(--tag-line), 0 6px 14px -6px var(--tag-shadow); color:var(--tag-ink); font-size:.92rem;
+  opacity:0; transition:opacity .3s var(--ease-out), transform .45s var(--ease-out);
+}
+.scene-tag b{font-weight:800}
+.scene-tag span{color:var(--tag-price);font-weight:800}
+.scene-tag::after{content:"";position:absolute;width:9px;height:9px;background:var(--tag-bg);transform:rotate(45deg);box-shadow:inset -1px -1px 0 var(--tag-line)}
+.scene-tag[data-way="up"]{transform:translate(calc(-50% + var(--move)), calc(-100% - 1px))}
+.scene-tag[data-way="up"].is-on{transform:translate(calc(-50% + var(--move)), calc(-100% - 7px))}
+.scene-tag[data-way="up"]::after{left:calc(50% - 4.5px + var(--tip));bottom:-4.5px}
+.scene-tag[data-way="down"]{transform:translate(calc(-50% + var(--move)), 2px)}
+.scene-tag[data-way="down"].is-on{transform:translate(calc(-50% + var(--move)), 8px)}
+.scene-tag[data-way="down"]::after{left:calc(50% - 4.5px + var(--tip));top:-4.5px;transform:rotate(225deg)}
+.scene-tag[data-way="left"]{transform:translate(calc(-100% - 1px + var(--move)), -50%)}
+.scene-tag[data-way="left"].is-on{transform:translate(calc(-100% - 7px + var(--move)), -50%)}
+.scene-tag[data-way="left"]::after{right:-4.5px;top:calc(50% - 4.5px);transform:rotate(-45deg)}
+.scene-tag.is-on{opacity:1}
+
+/* ==========================================================================
+   الزبون
+   ========================================================================== */
+.customer-route,.customer-order-arm,.customer-empty-arm,.customer-carry-limb,.customer-carried-bag,#order-feedback,.reader-slide{
+  animation:var(--service-cycle) ease-in-out infinite;
+}
+.customer-route{transform:translateX(580px);animation-name:customerJourney;animation-timing-function:linear}
+.customer-arm-front,.customer-arm-back{transform-origin:var(--shoulder)}
+.customer-order-arm{transform:rotate(-3deg);transform-origin:0 0;animation-name:customerOrder}
+.customer-phone-hand,.customer-free-hand{animation:customerPhone var(--service-cycle) step-end infinite}
+.customer-phone-hand{opacity:0}
+.customer-free-hand{animation-name:customerFreeHand}
+.customer-empty-arm{animation-name:customerEmptyArm}
+.customer-carry-limb{opacity:0;transform-origin:-28px 73px;animation-name:customerCollect}
+.customer-carried-bag{opacity:0;transform-origin:0 -20px;animation-name:customerBag}
+.customer-bag-sway{transform-origin:0 -20px}
+#order-feedback{opacity:0;animation-name:orderAccepted}
+.reader-slide{transform:translateX(-36px);animation-name:readerReach}
+
+@keyframes customerJourney{
+  0%{transform:translateX(var(--enter,1690px));opacity:1}
+  12%,28%{transform:translateX(1175px);opacity:1}
+  46%,76%{transform:translateX(580px);opacity:1}
+  96%{transform:translateX(var(--leave,-240px));opacity:1}
+  96.01%,99.99%{transform:translateX(var(--leave,-240px));opacity:0}       /* برا الشاشة: يختفي قبل ما يرجع للبداية، عشان ما يومض في النص */
+  100%{transform:translateX(var(--enter,1690px));opacity:0}
+}
+/* يرفع جواله على قارئ البطاقة */
+@keyframes customerOrder{
+  0%,12.2%,25.4%,100%{transform:rotate(-3deg)}
+  14.6%,17.4%,20.2%,23%{transform:rotate(124deg)}
+  18.4%,19.2%{transform:rotate(118deg)}
+}
+@keyframes customerPhone{0%{opacity:0}12.3%{opacity:1}25.3%,100%{opacity:0}}
+@keyframes customerFreeHand{0%{opacity:1}12.3%{opacity:0}25.3%,100%{opacity:1}}
+/* يمد يده ياخذ الكيس، وبعدها ينزلها والكيس فيها */
+@keyframes customerEmptyArm{0%,61.99%,100%{opacity:1}62%,99.99%{opacity:0}}
+@keyframes customerCollect{
+  0%,61.99%,100%{opacity:0;transform:rotate(-80deg)}
+  62%,63.4%{opacity:1;transform:rotate(-80deg)}
+  68.6%,74%{opacity:1;transform:rotate(0)}
+  80%,99.99%{opacity:1;transform:rotate(-80deg)}
+}
+@keyframes customerBag{
+  0%,71.99%,100%{opacity:0;transform:rotate(0)}
+  72%,74%{opacity:1;transform:rotate(0)}
+  80%,99.99%{opacity:1;transform:rotate(80deg)}
+}
+@keyframes orderAccepted{0%,20%,27%,100%{opacity:0}22%,25%{opacity:1}}
+@keyframes readerReach{0%,10.6%,26.4%,100%{transform:translateX(-36px)}12.6%,24.8%{transform:translateX(0)}}
+
+/* الرمش: كل شخصية على وقتها */
+.blink{transform-box:fill-box;transform-origin:50% 60%;animation:sceneBlink 5.4s linear infinite}
+#nard-helper .blink{animation-duration:6.6s;animation-delay:-2.4s}
+.customer-head .blink{animation-duration:4.8s;animation-delay:-1.3s}
+@keyframes sceneBlink{0%,95%,98.4%,100%{transform:scaleY(1)}96.7%{transform:scaleY(.08)}}
+
+/* ==========================================================================
+   أشياء المحل الصغيرة تتحرك
+   ========================================================================== */
+/* بخار الأباريق والصاج */
+.steam path{transform-box:fill-box;transform-origin:50% 100%;opacity:0;animation:steamRise 4s ease-in-out infinite}
+.steam path:nth-child(2){animation-delay:-1.3s}
+.steam path:nth-child(3){animation-delay:-2.5s}
+.steam path:nth-child(4){animation-delay:-3.3s}
+.steam-griddle path{animation-duration:2.9s}
+@keyframes steamRise{
+  0%{opacity:0;transform:translateY(4px) scaleY(.85)}
+  35%{opacity:.62}
+  70%{opacity:.26}
+  100%{opacity:0;transform:translateY(-9px) scaleY(1.15)}
+}
+/* ورق الزرع مع هوا المكيف */
+.leaf{animation:leafSway 4.6s ease-in-out infinite alternate}
+.leaf:nth-child(3n){animation-duration:5.8s;animation-delay:-2s}
+.leaf:nth-child(3n+1){animation-duration:3.9s;animation-delay:-1.1s}
+@keyframes leafSway{from{transform:rotate(-2.6deg)}to{transform:rotate(3deg)}}
+/* فوران البيبسي */
+#dw-fizz circle{animation:fizz 2.6s linear infinite}
+#dw-fizz circle:nth-child(2){animation-delay:-.5s}
+#dw-fizz circle:nth-child(3){animation-delay:-1.1s}
+#dw-fizz circle:nth-child(4){animation-delay:-1.6s}
+#dw-fizz circle:nth-child(5){animation-delay:-2.1s}
+#dw-fizz circle:nth-child(6){animation-delay:-.8s}
+#dw-fizz circle:nth-child(7){animation-delay:-1.9s}
+@keyframes fizz{0%{opacity:0;transform:translateY(8px)}20%,75%{opacity:1}100%{opacity:0;transform:translateY(-38px)}}
+/* الونيت الأحمر على الرف: يرجع ورا، ينور، ويرجع مكانه */
+#toy-truck,.toy-wheel,.toy-lamp,.cab-door,#shelf-dice > g{animation:var(--service-cycle) ease-in-out infinite}
+#toy-truck{animation-name:toyDrive}
+.toy-wheel{animation-name:toyWheel}
+.toy-lamp{opacity:0;animation-name:toyLamp}
+@keyframes toyDrive{0%,44%,53%,100%{transform:translateX(0)}47%,50%{transform:translateX(8px)}}
+@keyframes toyWheel{0%,44%,53%,100%{transform:rotate(0)}47%,50%{transform:rotate(124deg)}}
+@keyframes toyLamp{0%,43.4%,54.6%,100%{opacity:0}44%,54%{opacity:1}}
+/* الدولاب الصغير ينفتح ووراه كوب شاي ونرد */
+.cab-door-l{transform-origin:780px 0;animation-name:cabinetDoor}
+.cab-door-r{transform-origin:806.2px 0;animation-name:cabinetDoor}
+@keyframes cabinetDoor{0%,27%,38%,100%{transform:scaleX(1)}29%,36%{transform:scaleX(.16)}}
+/* نرد الرف ينط */
+#shelf-dice > g{animation-name:diceHop}
+#shelf-dice > g:nth-child(3){animation-delay:-.12s}
+#shelf-dice > g:nth-child(4){animation-delay:-.24s}
+@keyframes diceHop{0%,57%,58.4%,59.4%,100%{transform:translateY(0)}57.7%{transform:translateY(-3.4px)}58.9%{transform:translateY(-1.4px)}}
+
+/* ==========================================================================
+   الإضاءة: قبل الفتح المحل مطفي، بعدها السبوتات ترمش وحدة وحدة، ثم ليد الكاونتر والكلام المضيء
+   ========================================================================== */
+.motto-light{position:absolute;left:17%;top:57.4%;width:18.4%;height:33%;background:radial-gradient(closest-side, var(--motto-glow), var(--motto-glow-end));opacity:.25;animation:mottoBreathe 4.6s ease-in-out infinite alternate}
+@keyframes mottoBreathe{from{opacity:.12}to{opacity:.62}}
+.scene-dim{position:absolute;inset:0;background:var(--shop-off);opacity:0;pointer-events:none;transition:opacity 1.5s var(--ease-out) .2s}
+.js .hero:not(.is-lit) .scene-dim{opacity:.66;transition:none}
+.js .hero:not(.is-lit) :is(.spot-cone,.spot-lens,.spot-pools ellipse,.counter-led,.counter-led-glow,.neon-lit,.motto-light){opacity:0;animation:none}
+.hero.is-lit :is(.spot-cone,.spot-lens,.spot-pools ellipse){animation:flick .85s both}
+.hero.is-lit :is(#track-lights > g:nth-of-type(2) *,.spot-pools ellipse:nth-child(2)){animation-delay:.16s}
+.hero.is-lit :is(#track-lights > g:nth-of-type(3) *,.spot-pools ellipse:nth-child(3)){animation-delay:.32s}
+.hero.is-lit :is(#track-lights > g:nth-of-type(4) *,.spot-pools ellipse:nth-child(4)){animation-delay:.48s}
+.hero.is-lit :is(.counter-led,.counter-led-glow){animation:flick .9s .75s both}
+.hero.is-lit .neon-lit{animation:flick 1.1s 1.25s both}
+
+/* ==========================================================================
+   وقفة: المشهد برا الشاشة، أو الزبون ضغط «إيقاف الحركة» (يثبت على لقطة: الزبون ماشي وكيسه بيده، والمعلم على الصاج)
+   ========================================================================== */
+.hero.motion-idle *{animation-play-state:paused !important}
+html.no-motion .hero-counter *{animation:none !important}
+html.no-motion .customer-route{transform:translateX(1345px)}
+html.no-motion .customer-empty-arm,html.no-motion .customer-phone-hand{opacity:0}
+html.no-motion .customer-carry-limb{opacity:1;transform:rotate(-80deg)}
+html.no-motion .customer-carried-bag{opacity:1;transform:rotate(80deg)}
+html.no-motion .steam path{opacity:.35}
+html.no-motion .scene-dim,html.no-motion .scene-tag{transition:none}
