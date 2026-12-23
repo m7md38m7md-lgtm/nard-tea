@@ -1002,6 +1002,17 @@ html[dir="ltr"] .pcard .look-tags--three:not(.look-tags--up) .look-tag{font-size
 @media (hover:hover){.pcard__media--board:hover .open-fx{transform:scale(1.045)}}
 .pdlg[open] .pdlg__media .open-fx img{animation:none}
 
+/* «يلفّ 360»: ورق الكوب الزجاج ينرسم فوق مكانه في الصورة وهو يلفّ. وفي التفاصيل يلفّه الزبون بإصبعه أو بزر «360°» */
+.turn-fx{position:absolute;display:block}
+.pdlg__media.can-turn{touch-action:pan-y pinch-zoom;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.pdlg__media.is-held,.pdlg__media.is-held .pdlg__turn{cursor:grabbing}
+.pdlg__media.can-turn img{-webkit-user-drag:none}
+.pdlg__turn{position:absolute;top:12px;inset-inline-start:12px;z-index:2;display:inline-flex;align-items:center;gap:6px;height:44px;padding-inline:12px 14px;border:0;border-radius:22px;background:rgba(255,253,248,.94);color:var(--ink);font-family:inherit;font-weight:800;font-size:1.06rem;line-height:1;box-shadow:0 2px 12px rgba(46,26,16,.2);cursor:pointer;transition:transform .3s var(--ease-spring)}
+.pdlg__turn .ico{width:20px;height:20px}
+.pdlg__turn:active{transform:scale(.94)}
+@media (max-width:359.98px){.pdlg__turn{gap:4px;padding-inline:10px 11px;font-size:.98rem}}
+html.no-motion .pdlg__turn{display:none}
+
 /* ---------- الحركة موقوفة (زر «إيقاف الحركة» في الواجهة، أو إعداد الجهاز لو motion: 'auto') ---------- */
 html.no-motion{scroll-behavior:auto}
 html.no-motion *,html.no-motion *::before,html.no-motion *::after{animation-duration:.001ms !important;animation-delay:0s !important;animation-iteration-count:1 !important;transition-duration:.001ms !important;transition-delay:0s !important}

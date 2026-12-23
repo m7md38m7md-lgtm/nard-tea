@@ -367,7 +367,7 @@ window.NARD = {
       items: [
         { id: 'tea-nard-cup',  name: 'كوب شاي نرد تي', photo: 'assets/menu/tea-nard-cup.webp',  price: 3 },
         { id: 'tea-paper-cup', name: 'كوب شاي سفري', photo: 'assets/menu/tea-paper-cup.webp',    price: 2 },
-        { id: 'tea-glass',     name: 'كوب شاي زجاج', photo: 'assets/menu/tea-glass.webp',    price: 6 },
+        { id: 'tea-glass',     name: 'كوب شاي زجاج', photo: 'assets/menu/tea-glass-360.webp', price: 6 },
         { id: 'karak',         name: 'حليب كرك', photo: 'assets/menu/karak-paper.webp',  price: 3 },
         { id: 'ginger',        name: 'زنجبيل', photo: 'assets/menu/ginger.webp',          price: 3 },
         { id: 'teapot-nard',   name: 'براد شاي نرد تي', photo: 'assets/menu/teapot-nard.webp', price: 10 },

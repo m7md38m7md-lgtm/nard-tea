@@ -817,21 +817,28 @@
       return Promise.all(all.map(a => a.finished)).then(() => swapped);
     }).then(end, () => { if (live()) img.src = to; end(); });       // ما وصلت القطع؟ تبان الصورة المفتوحة على طول
   }
-  // يفتح الصنف بعد ما تخلص دخلة صورته (وبعد أي حجم أو إضافة لسا تتحرك)
+  // ينتظر لين تهدى الصورة: القسم ظهر، ودخلتها خلصت، وما فيه حجم أو إضافة لسا تتحرك
+  function whenCalm(t, wait, then) {
+    const sec = t.scope.closest ? t.scope.closest('.sec') : null;
+    const go = () => {
+      if (t.dead) { then(false); return; }
+      if (sec && !sec.classList.contains('is-on')) { setTimeout(go, 200); return; }
+      const busy = t.img.getAnimations().filter(a => a.playState === 'running' || a.playState === 'pending');
+      if (busy.length) { Promise.all(busy.map(a => a.finished.catch(() => null))).then(() => setTimeout(go, 60)); return; }
+      if (t.img._layer) { setTimeout(go, 250); return; }
+      then(true);
+    };
+    setTimeout(go, wait || 0);
+  }
+  // يفتح الصنف بعد ما تهدى صورته
   function openUp(t, wait) {
     if (t.opened || t.opening || !t.it.open) return;
     t.opening = true;
     const early = t.it.photo && shapeOf(t.it.photo, '');
     if (early && early.fx) warm(early.fx);           // قطع أصابع الجبن توصل قبل ما يجي دورها
-    const sec = t.scope.closest ? t.scope.closest('.sec') : null;
-    const go = () => {
-      if (t.dead) { t.opening = false; return; }
-      if (sec && !sec.classList.contains('is-on')) { setTimeout(go, 200); return; }
-      const busy = t.img.getAnimations().filter(a => a.playState === 'running' || a.playState === 'pending');
-      if (busy.length) { Promise.all(busy.map(a => a.finished.catch(() => null))).then(() => setTimeout(go, 60)); return; }
-      if (t.img._layer) { setTimeout(go, 250); return; }
+    whenCalm(t, wait, ok => {
       t.opening = false;
-      if (t.opened) return;
+      if (!ok || t.opened) return;
       t.opened = true;
       const closed = t.img.getAttribute('src');
       const look = lookOf(t.it, t.c, sizeIn(t.scope, t.it), true, topsOf(t.scope));
@@ -840,8 +847,175 @@
       if (look.src === closed) return;
       if (!shape || motionOff() || !t.img.animate || !t.img.naturalWidth || !onScreen(t.img)) { setLook(t.img, look.src, ''); return; }
       (shape.kind === 'pull' ? playPull : playOpen)(t.img, closed, look.src, shape, t.it.open);
+    });
+  }
+
+  /* ------------------------------------------------------------------
+     «يلفّ 360»: كوب الشاي الزجاج يدور قدام الزبون كأنه يلفّه بيده: الشعار يروح يسار، ويجي ظهر الورق
+     (حسابات المحل)، وبعده طرف الورق، ويرجع الشعار ويوقف قدام.
+     الزجاج والشاي من الصورة نفسها، واللي ينرسم هو الورق بس: مفرود كامل في صورة (fx) وينلفّ على
+     الكوب، وفوقه ضوء الصورة وهو ثابت. قياساته في js/open-shapes.js (turn).
+     في البطاقة: يلفّ أول ما يبان، ويعيدها كل شوي وهو قدام الزبون. في التفاصيل: يلفّ مرة، وبعدها
+     الزبون يلفّه بإصبعه يمين ويسار، أو يضغط «360°»
+     ------------------------------------------------------------------ */
+  const TURN = { ms: 3600, rest: 5200, fade: 170, all: 2 * Math.PI, side: 88 / 180 * Math.PI };   // ms: وقت اللفّة، rest: كم يرتاح بين لفّتين في البطاقة
+  const turnOf = it => (SHAPES && SHAPES.turn && SHAPES.turn[fileOf(it.photo || '')]) || null;
+  const glide = u => { const x = Math.pow(u, 0.8); return x * x * (3 - 2 * x); };                    // يبدأ بهدوء ويوقف أهدى
+  const coast = u => 1 - Math.pow(1 - u, 3);                                                         // يكمل من سرعة إصبع الزبون ويهدى
+  const papers = new Map();
+  const paperOf = src => {
+    if (!papers.has(src)) {
+      const im = new Image();
+      im.decoding = 'async';
+      im.src = src;
+      const got = decode(im).then(() => im);
+      got.catch(() => papers.delete(src));                        // ما وصلت؟ يجرّب مرة ثانية بعدين
+      papers.set(src, got);
+    }
+    return papers.get(src);
+  };
+  // يرسم الورق ملفوف على الكوب بأي زاوية (0 = الشعار قدام، وهو نفس شكل الصورة)
+  function wrapPaper(T, sheet, cv) {
+    const ctx = cv.getContext('2d'), { top, foot, paper: [px, py, pw, ph], light: [sx, sy, sw, sh, ox, oy] } = T;
+    const kx = cv.width / sw, ky = cv.height / sh, all = TURN.all;
+    // كل شي يتجهز على قد الكوب مرة وحدة، واللفّ بعدها خفيف على أضعف جوال
+    const sized = (from, x, y, w, h, W, H, spare) => {
+      const c = document.createElement('canvas'), g = c.getContext('2d');
+      c.width = W + spare;
+      c.height = H;
+      g.imageSmoothingQuality = 'high';
+      for (const left of spare ? [0, W] : [0]) g.drawImage(from, x, y, w, h, left, 0, W, H);          // أول الورق ينعاد بعد آخره، عشان يلفّ بدون فاصل
+      return c;
     };
-    setTimeout(go, wait || 0);
+    const fit = clamp(1.1 * kx, 0.2, 1), wide = Math.round(pw * fit), tall = Math.round(ph * fit);
+    const half = fit < 0.5 ? sized(sheet, px, py, pw, ph, pw / 2, ph / 2, 0) : null;
+    const full = half ? sized(half, 0, 0, half.width, half.height, wide, tall, 16) : sized(sheet, px, py, pw, ph, wide, tall, 16);
+    // عند طرفين الكوب الورق ينضغط: هناك نسخة أضيق منه، عشان الكتابة وطرف الورق ما يتقطّعون
+    const flats = [1, 2, 4].map(by => { const w = Math.round(wide / by); return { w, pic: by === 1 ? full : sized(full, 0, 0, wide, tall, w, tall, 16) }; });
+    const lamp = sized(sheet, sx, sy, sw, sh, cv.width, cv.height, 0);                               // ضوء الكوب على الورق
+    const shape = document.createElement('canvas'), g = shape.getContext('2d'), [tx, ty, tr, ts] = top, [bx, by, br, bs] = foot, inset = 1.2;   // حد الورق على الكوب
+    shape.width = cv.width;
+    shape.height = cv.height;
+    g.setTransform(kx, 0, 0, ky, 0, 0);
+    g.beginPath();
+    g.ellipse(tx - ox, ty - oy + inset, tr - inset, tr * ts, 0, 0, Math.PI);
+    g.ellipse(bx - ox, by - oy - inset, br - inset, br * bs, 0, Math.PI, 0, true);
+    g.fill();
+    // شرايح واقفة، كل وحدة في مكانها على استدارة الكوب، واللي يتغير مع اللفّ هو أي جزء من الورق يطلع فيها
+    const at = ([x, y, r, tilt], q) => [(x + r * Math.sin(q) - ox) * kx, (y + r * tilt * Math.cos(q) - oy) * ky];
+    const n = 72, step = 2 * TURN.side / n;
+    const strips = Array.from({ length: n }, (_, i) => {
+      const q = step * i - TURN.side, a = at(top, q), b = at(top, q + step), c = at(foot, q), d = at(foot, q + step);
+      const front = Math.cos(q + step / 2), flat = flats[front > 0.6 ? 0 : front > 0.3 ? 1 : 2], du = step / all * flat.w;
+      const across = j => (b[j] - a[j] + d[j] - c[j]) / 2 / du, down = j => (c[j] - a[j] + d[j] - b[j]) / 2 / tall;
+      const from = j => (a[j] + b[j] + c[j] + d[j]) / 4 - across(j) * du / 2 - down(j) * tall / 2;
+      return { q, flat, du: du + 1, m: [across(0), across(1), down(0), down(1), from(0), from(1)] };
+    });
+    return turn => {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0, 0, cv.width, cv.height);
+      for (const { q, flat, du, m } of strips) {
+        const u = ((q + turn) / all + 0.5) % 1;
+        ctx.setTransform(...m);
+        ctx.drawImage(flat.pic, (u < 0 ? u + 1 : u) * flat.w, 0, du, tall, 0, 0, du, tall);
+      }
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalCompositeOperation = 'multiply';                  // ضوء الكوب يطيح على الورق، وما يتحرك معه
+      ctx.drawImage(lamp, 0, 0);
+      ctx.globalCompositeOperation = 'destination-in';
+      ctx.drawImage(shape, 0, 0);
+    };
+  }
+  // اللي يلفّ كوب واحد (بطاقته، أو صورته الكبيرة في التفاصيل)
+  function spinner(img, T) {
+    let sheet = null, box = null, draw = null, raf = 0, halt = null, dead = false;
+    const me = { a: 0, get ready() { return !!sheet; } };
+    const stop = () => {
+      cancelAnimationFrame(raf);
+      raf = 0;
+      if (halt) { const f = halt; halt = null; f(false); }
+    };
+    me.load = () => paperOf(T.fx).then(im => { sheet = im; return !dead; }, () => false);          // ما وصل الورق؟ تبقى الصورة مثل ما هي
+    // الورق المرسوم ينحط فوق مكانه في الصورة بالضبط
+    const put = () => {
+      if (box) return;
+      const [, , sw, sh, ox, oy] = T.light, f = frameOf(img), [l, t] = f.at([ox / 8, oy / 8]), [r, b] = f.at([(ox + sw) / 8, (oy + sh) / 8]);
+      const k = Math.min((r - l) / 100 * f.w / sw * (window.devicePixelRatio || 1), 1.15), w = Math.max(1, Math.round(sw * k)), h = Math.max(1, Math.round(sh * k));
+      let kit = img._kit;                                         // لوحة وحدة لكل صورة، وتنعاد في كل لفّة
+      if (!kit || kit.T !== T || kit.cv.width !== w || kit.cv.height !== h) {
+        const cv = document.createElement('canvas');
+        cv.className = 'turn-fx';
+        cv.width = w;
+        cv.height = h;
+        kit = img._kit = { T, cv, draw: wrapPaper(T, sheet, cv) };
+      }
+      kit.cv.style.cssText = `left:${l}%;top:${t}%;width:${r - l}%;height:${b - t}%`;
+      box = document.createElement('span');
+      box.className = 'open-fx';
+      box.setAttribute('aria-hidden', 'true');
+      box.append(kit.cv);
+      draw = kit.draw;
+      draw(me.a);
+      img.after(box);
+    };
+    // رجع الشعار قدام: المرسوم يروح، وتحته الصورة نفسها بنفس الشكل
+    const rest = () => {
+      const old = box;
+      box = draw = null;
+      me.a = 0;
+      if (!old) return;
+      const gone = () => old.remove();
+      if (motionOff() || !old.animate) gone();
+      else old.animate([{ opacity: 1 }, { opacity: 0 }], { duration: TURN.fade, fill: 'forwards' }).finished.then(gone, gone);
+    };
+    const run = (to, ms, ease) => new Promise(done => {
+      stop();
+      halt = done;
+      const from = me.a, t0 = performance.now();
+      const tick = now => {
+        const u = motionOff() ? 1 : clamp((now - t0) / ms, 0, 1);
+        me.a = from + (to - from) * ease(u);
+        draw(me.a);
+        if (u < 1) { raf = requestAnimationFrame(tick); return; }
+        raf = 0;
+        halt = null;
+        rest();
+        done(true);
+      };
+      raf = requestAnimationFrame(tick);
+    });
+    // لفّة كاملة
+    me.once = () => me.load().then(ok => {
+      if (!ok || halt || me.held || motionOff() || !img.naturalWidth) return false;
+      put();
+      return run(me.a + TURN.all, TURN.ms, glide);
+    });
+    // بإصبع الزبون: hold يمسكه، by يلفّه معه، let يتركه: يكمل بنفس السرعة ويوقف والشعار قدام
+    me.hold = () => { stop(); me.held = true; put(); };
+    me.by = da => { me.a += da; if (!raf) raf = requestAnimationFrame(() => { raf = 0; if (draw) draw(me.a); }); };
+    me.let = v => {
+      const at = me.a / TURN.all, far = Math.round((me.a + v * 320) / TURN.all);
+      const n = Math.abs(v) < 0.0015 ? Math.round(at) : v > 0 ? Math.max(Math.ceil(at), far) : Math.min(Math.floor(at), far);
+      const left = Math.abs(n * TURN.all - me.a);
+      me.held = false;
+      return run(n * TURN.all, Math.abs(v) < 0.0015 ? 420 + 380 * left : clamp(3 * left / Math.abs(v), 600, 2600), coast);
+    };
+    me.drop = () => { dead = true; stop(); if (box) box.remove(); box = draw = null; };
+    return me;
+  }
+  // في البطاقة: يلفّ أول ما يبان، ويرتاح والشعار قدام، ويعيدها ما دامه على الشاشة
+  function turnCard(t) {
+    if (t.turning) return;
+    t.turning = true;
+    const next = wait => setTimeout(() => {
+      if (!t.seen) { t.turning = false; return; }
+      whenCalm(t, 0, () => {
+        const free = t.seen && !motionOff() && !document.hidden && !(pdlg && pdlg.open);
+        (free ? t.spin.once() : Promise.resolve()).then(() => { if (free && !t.spin.ready) t.turning = false; else next(TURN.rest); });   // الورق ما وصل؟ يجرّب لما يرجع له الزبون
+      });
+    }, wait);
+    next(300);
   }
 
   // تحميل مسبق: صور الأحجام لما يقرب القسم، وصور الإضافة أول ما يقرب الزبون من زرها
@@ -858,6 +1032,7 @@
       const srcs = it.sizes ? it.sizes.map(x => x.photo || it.photo) : [it.photo];
       if (it.sizes) srcs.forEach(warm);
       if (it.open) srcs.forEach(x => warm(openSrc(x, it.open)));
+      if (turnOf(it) && !motionOff()) paperOf(turnOf(it).fx).catch(() => null);
     }
   };
   function warmTopping(it, c, name, scope) {
@@ -1168,7 +1343,10 @@
   /* ---------- تفاصيل الصنف: تضغط صورته وتطلع كبيرة مع الأحجام وزر الإضافة ---------- */
   const pdlg = $('#pdlg');
   const pBody = $('#pdlg-body');
+  const pMedia = $('#pdlg-media');
+  const pTurn = $('#pdlg-turn');
   let pOpener = null;
+  let pSpin = null;                                  // الكوب اللي يلفّ، لو الصنف المفتوح كوب زجاج
 
   function openProduct(id, opener) {
     const rec = items.get(id);
@@ -1205,14 +1383,25 @@
     sheetLook = art.src && hasState(it, c) ? { scope: pBody, img, host: $('#pdlg-media'), it, c, opened: !it.open || motionOff() } : null;
     if (sheetLook) paint(sheetLook, true);
     else tagLook($('#pdlg-media'), [], '');
+    if (pSpin) pSpin.drop();
+    const round = art.src && turnOf(it);
+    pSpin = round ? spinner(img, round) : null;
+    pMedia.classList.toggle('can-turn', !!round);
+    if (pTurn) pTurn.hidden = !round;
     sync();
     pOpener = opener || null;
     if (typeof pdlg.showModal === 'function') pdlg.showModal(); else pdlg.setAttribute('open', '');
     root.style.overflow = 'hidden';
     if (sheetLook && !sheetLook.opened) openUp(sheetLook, 120);
+    if (pSpin) {
+      const mine = pSpin;
+      mine.load();
+      whenCalm(sheetLook || { scope: pBody, img }, 260, ok => { if (ok && mine === pSpin && !mine.touched) mine.once(); });
+    }
   }
   function finishProduct() {
     if (sheetLook) sheetLook.dead = true;
+    if (pSpin) { pSpin.drop(); pSpin = null; }
     pdlg.classList.remove('is-closing');
     if (typeof pdlg.close === 'function') pdlg.close(); else pdlg.removeAttribute('open');
     root.style.overflow = '';
@@ -1236,6 +1425,42 @@
     $('#pdlg-back').addEventListener('click', closeProduct);
     pdlg.addEventListener('click', e => { if (e.target === pdlg) closeProduct(); });
     pdlg.addEventListener('cancel', e => { e.preventDefault(); closeProduct(); });
+
+    // الزبون يلفّ الكوب بإصبعه أو بالماوس (والنزول في الصفحة يبقى عادي)، وضغطة على الكوب أو على «360°» تلفّه لفّة كاملة
+    let grab = null, dragged = false;
+    const spinOnce = () => { if (pSpin) { pSpin.touched = true; pSpin.once(); } };
+    if (pTurn) pTurn.addEventListener('click', spinOnce);
+    pMedia.addEventListener('click', e => { if (!dragged && !e.target.closest('button')) spinOnce(); });
+    pMedia.addEventListener('dragstart', e => e.preventDefault());
+    pMedia.addEventListener('pointerdown', e => {
+      dragged = false;
+      if (!pSpin || !pSpin.ready || e.button || !e.isPrimary || e.target.closest('button')) return;
+      grab = { id: e.pointerId, x: e.clientX, t: e.timeStamp, v: 0, k: 4.6 / (pMedia.clientWidth || 1) };   // سحبة بعرض الصورة = لفّة إلا شوي
+    });
+    pMedia.addEventListener('pointermove', e => {
+      if (!grab || e.pointerId !== grab.id || !pSpin) return;
+      const dx = e.clientX - grab.x, dt = Math.max(1, e.timeStamp - grab.t);
+      if (!dragged) {
+        if (Math.abs(dx) < 5) return;
+        dragged = pSpin.touched = true;
+        pMedia.setPointerCapture(e.pointerId);
+        pMedia.classList.add('is-held');
+        pSpin.hold();
+      }
+      pSpin.by(-dx * grab.k);
+      grab.v += (-dx * grab.k / dt - grab.v) * 0.5;
+      grab.x = e.clientX;
+      grab.t = e.timeStamp;
+    });
+    const letGo = e => {
+      if (!grab || e.pointerId !== grab.id) return;
+      const v = e.timeStamp - grab.t > 90 ? 0 : clamp(grab.v, -0.014, 0.014);          // وقّف إصبعه قبل ما يتركه؟ يرجع بهدوء
+      grab = null;
+      pMedia.classList.remove('is-held');
+      if (dragged && pSpin) pSpin.let(v);
+    };
+    pMedia.addEventListener('pointerup', letGo);
+    pMedia.addEventListener('pointercancel', letGo);
   }
 
   /* ------------------------------------------------------------------
@@ -1841,6 +2066,16 @@
       }
     }, { threshold: 0.55 });
     for (const t of lookTargets) if (t.it.open && !t.opened) { t.host._openT = t; openIO.observe(t.host); }
+
+    // «يلفّ 360»: لما يبان أغلب صورة الكوب
+    const turnIO = new IntersectionObserver(entries => {
+      for (const en of entries) {
+        const t = en.target._turnT;
+        t.seen = en.isIntersecting;
+        if (t.seen) turnCard(t);
+      }
+    }, { threshold: 0.55 });
+    for (const t of lookTargets) if (turnOf(t.it)) { t.spin = spinner(t.img, turnOf(t.it)); t.host._turnT = t; turnIO.observe(t.host); }
 
     // أوقف حركة السيارة وبخار الفوتر والسجادة لما يختفون عن الشاشة
     const sleepIO = new IntersectionObserver(entries => {

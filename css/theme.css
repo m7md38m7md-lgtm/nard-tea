@@ -141,7 +141,7 @@ html[data-flip="lang"]::view-transition-old(root),html[data-flip="lang"]::view-t
 @media (hover:hover){[data-theme="dark"] .receipt__close:hover{background:rgba(255,222,176,.12)}}
 [data-theme="dark"] .line{border-bottom-color:var(--hair)}
 [data-theme="dark"] .pdlg__sheet{box-shadow:0 -10px 40px rgba(0,0,0,.6), inset 0 0 0 1px var(--card-line)}
-[data-theme="dark"] .pdlg__close{background:rgba(27,17,11,.9);box-shadow:0 0 0 1px rgba(255,222,176,.3), 0 2px 12px rgba(0,0,0,.4)}
+[data-theme="dark"] .pdlg__close,[data-theme="dark"] .pdlg__turn{background:rgba(27,17,11,.9);box-shadow:0 0 0 1px rgba(255,222,176,.3), 0 2px 12px rgba(0,0,0,.4)}
 
 /* ---------- تابعنا ---------- */
 [data-theme="dark"] .follow__scene{background:radial-gradient(52% 44% at 50% 54%, rgba(255,170,80,.24), transparent 100%)}

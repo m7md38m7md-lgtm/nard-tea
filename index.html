@@ -13,10 +13,10 @@
   <meta name="color-scheme" content="light">
   <link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
   <link rel="preload" as="image" href="assets/img/wood.webp" type="image/webp">
-  <script src="js/menu-data.js?v=20261223d"></script>
-  <script src="js/open-shapes.js?v=20261223d"></script>
+  <script src="js/menu-data.js?v=20261223e"></script>
+  <script src="js/open-shapes.js?v=20261223e"></script>
   <!-- اللغة والألوان: ينطبق اختيار الزبون قبل أول رسمة -->
-  <script src="js/lang.js?v=20261223d"></script>
+  <script src="js/lang.js?v=20261223e"></script>
   <script>
     document.documentElement.classList.add('js');
     /* الحركة: شغّالة دايماً إلا لو الزائر ضغط «إيقاف الحركة» قبل (محفوظ في جهازه)،
@@ -42,9 +42,9 @@
       }, 2500);
     });
   </script>
-  <link rel="stylesheet" href="css/style.css?v=20261223d">
-  <link rel="stylesheet" href="css/scene.css?v=20261223d">
-  <link rel="stylesheet" href="css/theme.css?v=20261223d">
+  <link rel="stylesheet" href="css/style.css?v=20261223e">
+  <link rel="stylesheet" href="css/scene.css?v=20261223e">
+  <link rel="stylesheet" href="css/theme.css?v=20261223e">
 </head>
 <body>
 <!-- logo:start -->
@@ -418,7 +418,12 @@
       <button class="pdlg__close" type="button" id="pdlg-close" aria-label="إغلاق التفاصيل">
         <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
       </button>
-      <figure class="pdlg__media" id="pdlg-media"><img id="pdlg-img" alt="" width="800" height="800" decoding="async"></figure>
+      <figure class="pdlg__media" id="pdlg-media"><img id="pdlg-img" alt="" width="800" height="800" decoding="async">
+        <button class="pdlg__turn" type="button" id="pdlg-turn" aria-label="لفّ الكوب 360 درجة" hidden>
+          <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9M20.4 2.8v4.4H16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <bdi dir="ltr" aria-hidden="true">360°</bdi>
+        </button>
+      </figure>
       <div class="pdlg__body" id="pdlg-body">
         <p class="pdlg__cat" id="pdlg-cat"></p>
         <div class="pdlg__head"><h2 class="pdlg__name" id="pdlg-name"></h2><span class="pdlg__price" id="pdlg-price"></span></div>
@@ -431,7 +436,7 @@
 
   <div class="sr-only" id="live" aria-live="polite"></div>
 
-  <script src="js/app.js?v=20261223d"></script>
-  <script src="js/scene.js?v=20261223d"></script>
+  <script src="js/app.js?v=20261223e"></script>
+  <script src="js/scene.js?v=20261223e"></script>
 </body>
 </html>

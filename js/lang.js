@@ -361,6 +361,7 @@
     'امسح الطلب': 'Clear the order',
     'يفتح واتساب برسالة جاهزة فيها طلبك، وأنت ترسلها.': 'Opens WhatsApp with your order written out. You press send.',
     'رجوع للمنيو': 'Back to the menu',
+    'لفّ الكوب # درجة': 'Turn the glass # degrees',
     /* رسالة الواتساب: السطر العربي يبقى مثل ما هو، وبعده الإنجليزي */
     'السلام عليكم، أبي أطلب من *:': 'Hello, I would like to order from *:',
     'الإجمالي: # ريال': 'Total: # SAR',
