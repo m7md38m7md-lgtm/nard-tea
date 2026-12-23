@@ -291,7 +291,7 @@ a{color:inherit}
 .pcard .seg__price .cur{display:none}
 .pcard .seg__btn{min-height:46px}
 .pcard .seg{flex:none;margin-top:auto}
-/* ما لها أحجام واللي جنبها لها (أصابع الجبن جنب الميني بيتزا)؟ اسمها وسعرها في نص مكانهم، بدل فراغ تحتهم */
+/* ما لها أحجام واللي جنبها لها (فتة ورق العنب جنب ورق العنب)؟ اسمها وسعرها في نص مكانهم، بدل فراغ تحتهم */
 .grid:has(.seg) > .pcard:not(:has(.seg)) .pcard__body{justify-content:center}
 .pcard .seg + .pcard__foot{margin-top:0}
 .pcard.is-wobble .photo{animation:wobble .55s var(--ease-out)}
