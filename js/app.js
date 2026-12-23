@@ -72,7 +72,7 @@
         reg({ key: it.id, name: it.name, note: c.bread.white, price: it.price, art });
         reg({ key: `${it.id}@burr`, name: it.name, note: c.bread.burr, price: it.priceBurr, art, alt: true });
       } else {
-        reg({ key: it.id, name: it.name, note: it.note || '', price: it.price, art: shown(art), noLucky: c.lucky === false });
+        reg({ key: it.id, name: it.name, note: it.note || it.per || '', price: it.price, art: shown(art), noLucky: c.lucky === false });
       }
     }
   }
@@ -94,7 +94,8 @@
   /* ------------------------------------------------------------------
      بناء الصفحة
      ------------------------------------------------------------------ */
-  const price = (n, cls = '') => `<span class="price ${cls}"><b class="num">${n}</b><span class="cur">${CUR}</span></span>`;
+  // per: سعر بالوقت (إيجار الطاولة)، ينكتب مع السعر: «10 ريال للساعة»
+  const price = (n, cls = '', per = '') => `<span class="price ${cls}"><b class="num">${n}</b><span class="cur">${CUR}</span>${per ? `<span class="per">${esc(per)}</span>` : ''}</span>`;
 
   // أكثر من حبة؟ ينكتب الحساب قبل السعر: «2 × 3 = 6 ريال»، عشان ما ينقرا السعر على إنه للحبة
   const times = (n, each) => (n > 1 ? `${n} × ${each} =` : '');
@@ -137,7 +138,7 @@
   const rowHTML = it => `
     <article class="row${it.sizes ? ' row--sized' : ''}" data-item="${it.id}" data-base="${esc(firstKey(it))}">
       <h3 class="row__name">${esc(it.name)}</h3>
-      ${price(firstPrice(it))}
+      ${price(firstPrice(it), '', it.per)}
       ${it.sizes ? segHTML(it) : ''}
       ${qty(firstKey(it), firstLabel(it))}
     </article>`;
@@ -151,11 +152,11 @@
     <article class="pcard reveal" data-item="${it.id}" data-base="${esc(firstKey(it))}" style="--i:${i}">
       <button class="pcard__media pcard__media--${art.style === 'none' ? 'round' : art.style}" type="button" data-open="${it.id}" aria-label="تفاصيل ${esc(it.name)}">${photoEl(src, art.style)}</button>
       <div class="pcard__body">
-        ${CART ? name : `<div class="pcard__head" data-open="${it.id}">${name}${price(firstPrice(it))}</div>`}
+        ${CART ? name : `<div class="pcard__head" data-open="${it.id}">${name}${price(firstPrice(it), '', it.per)}</div>`}
         ${it.desc ? `<p class="pcard__desc">${esc(it.desc)}</p>` : ''}
         ${it.sizes ? segHTML(it) : ''}
         ${addonsOf(it, c) ? addonsHTML(c, it) : ''}
-        ${CART ? `<div class="pcard__foot">${price(firstPrice(it))}${qty(firstKey(it), firstLabel(it))}</div>` : ''}
+        ${CART ? `<div class="pcard__foot">${price(firstPrice(it), '', it.per)}${qty(firstKey(it), firstLabel(it))}</div>` : ''}
       </div>
     </article>`;
   };
@@ -1192,11 +1193,11 @@
     pBody.dataset.item = it.id;
     pBody.dataset.base = first.key;
     pBody._tops = card ? [...topsOf(card)] : [];   // ونفس الإضافات المختارة في البطاقة، وبعدها تتغير هنا لحالها
-    $('#pdlg-price').innerHTML = ORDER ? '' : price(first.price);      // منيو العرض: السعر جنب الاسم، مثل البطاقة
+    $('#pdlg-price').innerHTML = ORDER ? '' : price(first.price, '', it.per);      // منيو العرض: السعر جنب الاسم، مثل البطاقة
     $('#pdlg-choose').innerHTML =
       (opts ? segFrom(opts, it.name, c.bread ? 'نوع الخبز' : `حجم ${it.name}`, sel) : '') +
       (addonsOf(it, c) ? addonsHTML(c, it, true) : '') +       // الإضافات قبل زر الطلب: يختار ويشوف السعر وبعدها يضيف
-      (ORDER ? `<div class="pdlg__foot">${price(first.price)}${CART ? qty(first.key, opts ? `${it.name} ${first.label}` : it.name) : waBtn('pdlg__wa')}</div>` : '');
+      (ORDER ? `<div class="pdlg__foot">${price(first.price, '', it.per)}${CART ? qty(first.key, opts ? `${it.name} ${first.label}` : it.name) : waBtn('pdlg__wa')}</div>` : '');
     setVariant(pBody, false);
     if (sheetLook) sheetLook.dead = true;
     sheetLook = art.src && hasState(it, c) ? { scope: pBody, img, host: $('#pdlg-media'), it, c, opened: !it.open || motionOff() } : null;

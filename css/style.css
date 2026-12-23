@@ -96,6 +96,7 @@ a{color:inherit}
 .price .num{font-size:1.5rem;line-height:1}
 .price .cur{font-size:.84rem;font-weight:700;color:var(--ink-soft)}
 .price--light,.price--light .cur{color:var(--cream-50)}
+.price .per{font-size:.95rem;font-weight:800;color:var(--ink)}      /* سعر بالوقت: «للساعة» */
 /* حساب أكثر من حبة قبل السعر: 2 × 3 = */
 .times{font-weight:700;font-size:1.1rem;line-height:1.2;white-space:nowrap;color:var(--ink-soft)}
 .times:empty{display:none}
@@ -278,7 +279,9 @@ a{color:inherit}
 .pcard__head{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:3rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .pcard__head .pcard__name{flex:1 1 0;min-width:min-content}      /* كلمة طويلة وما كفّت جنب السعر؟ ينزل السعر تحتها */
 .pcard__head .price{flex:none;display:grid;justify-items:center;gap:3px}
-.pcard__head .cur{line-height:1}
+.pcard__head :is(.cur,.per){line-height:1}
+/* بطاقة سعرها بالساعة: ثلاث سطور في السعر. اللي جنبها تمشي معها، فالرقم والوصف على نفس المستوى */
+.grid:has(.per) .pcard__head{align-items:start;min-height:4.1rem}
 /* العدّاد في البطاقة بعرضها كامل: عرضه ما يتغير لما ينفتح، فما يتحرك شي حوله */
 .pcard .qty{display:flex;width:100%;height:42px;justify-content:space-between}
 .pcard .qty__btn{height:42px}
@@ -788,6 +791,7 @@ html.no-motion .follow__art .van-speech{opacity:1;transform:none}
 .pdlg__choose{display:grid;gap:12px;margin-top:6px}
 .pdlg__foot{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .pdlg .price .num{font-size:2rem}
+.pdlg .price .per{font-size:1.15rem}
 /* الطلب واتساب: زره ياخذ باقي السطر. وعلى الجوال يلصق هو والسعر تحت الشاشة لين توصل مكانه، فما يحتاج الزبون يدوّر عليه */
 .order-wa .pdlg__foot{flex-wrap:wrap}
 .pdlg__wa{flex:1 0 auto}

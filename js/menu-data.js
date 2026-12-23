@@ -8,6 +8,7 @@
      sizes[].photo = صورة الحجم نفسه (الكمية تكبر مع الحجم). حجم بدون photo ياخذ صورة الصنف.
      addons.looks  = شكل الإضافة على الصنف: لما الزبون يضيفها تنصب على صورة الصنف.
                      صورتها بجنب صورة الحجم بنفس الاسم + -plus-<الاسم>، مثل kunafa-l-plus-nutella.webp
+     per           = سعر بالوقت: per: 'للساعة' ينكتب مع السعر «10 ريال للساعة»، مثل إيجار الطاولة.
      without       = إضافة من إضافات القسم ما تناسب هالصنف، فما يطلع زرها عنده. مثل مدورة نوتيلا: without: ['جبن']
      open          = للأصناف اللي تشترك في نفس الصورة: الصنف ينفتح قدام الزبون وتبان حشوته
                      (cheese جبن، mixed مشكّلة، plain سادة، chicken دجاج). صورته المفتوحة
@@ -532,9 +533,8 @@ window.NARD = {
       /* ألعاب وطاولات للإيجار داخل المحل. lucky: false = ما يختارها نرد «محتار وش تطلب؟» */
       lucky: false,
       items: [
-        { id: 'game-baloot', name: 'بلوت',   photo: 'assets/menu/game-baloot.webp', price: 10, note: 'إيجار', desc: 'إيجار ورق البلوت' },
-        { id: 'game-jakaro', name: 'جاكارو', photo: 'assets/menu/game-jakaro.webp', price: 10, note: 'إيجار', desc: 'إيجار لعبة جاكارو' },
-        { id: 'game-table',  name: 'استئجار طاولة', photo: 'assets/menu/game-table.webp', price: 10, desc: 'طاولة لعب لك ولربعك' }
+        { id: 'game-table',  name: 'بلوت + طاولة', photo: 'assets/menu/game-table-baloot.webp', price: 10, per: 'للساعة', desc: 'طاولة لعب لك ولربعك، ومعها ورق البلوت' },
+        { id: 'game-jakaro', name: 'جاكارو', photo: 'assets/menu/game-jakaro.webp', price: 10, note: 'إيجار', desc: 'إيجار لعبة جاكارو' }
       ]
     }
   ]

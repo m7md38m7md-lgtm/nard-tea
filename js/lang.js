@@ -9,7 +9,7 @@
      #  = أي رقم:                      'المجموع # ريال': 'Total # SAR'
      *  = أي اسم مترجم في الجدول:      'أضف * للطلب': 'Add * to the order'
      h2 = عنوان القسم لو تبيه أطول من اسمه في الشريط:   'h2 المدورة': 'Madoora stuffed bread'
-   الأسماء المركّبة تتركب لحالها: «مدورة دجاج + جبن»، «كنافة جبن وسط»، «بلوت (إيجار)»، «حليب كرك، مكسرات».
+   الأسماء المركّبة تتركب لحالها: «مدورة دجاج + جبن»، «كنافة جبن وسط»، «جاكارو (إيجار)»، «حليب كرك، مكسرات».
    عبارات طلبات النرد (taste في menu-data.js) لها قسمها في الجدول: عبارة جديدة هناك = سطر جديد هنا.
    التشكيل والمسافات ما تفرق. نص ناقص من الجدول يبقى عربي، وتلقاه في NARD_LANG.missing.
    يبقى عربي دايماً: الشعار، والكتابة المرسومة داخل مشهد الكاونتر والسيارة (svg).
@@ -288,12 +288,11 @@
     'بلح الشام مشوي': 'Baked balah al-sham',
     'بلح الشام مقلي': 'Fried balah al-sham',
 
-    'بلوت': 'Baloot card game',
-    'إيجار ورق البلوت': 'Rent a deck of baloot cards',
+    'بلوت + طاولة': 'Baloot + table',
+    'طاولة لعب لك ولربعك، ومعها ورق البلوت': 'A game table for you and your friends, baloot cards included',
+    'للساعة': 'per hour',
     'جاكارو': 'Jakaro board game',
     'إيجار لعبة جاكارو': 'Rent the Jakaro board',
-    'استئجار طاولة': 'Table rental',
-    'طاولة لعب لك ولربعك': 'A game table for you and your friends',
     'إيجار': 'Rental',
 
     /* ---------- الأحجام والخبز والإضافات ---------- */
@@ -426,7 +425,7 @@
       const parts = s.split(' + ').map(tr);
       return parts.includes(null) ? null : parts.join(' + ');
     }
-    // بلوت (إيجار)
+    // جاكارو (إيجار)
     const note = s.match(/^(.+) \((.+)\)$/);
     if (note) {
       const a = tr(note[1]), b = tr(note[2]);
