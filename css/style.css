@@ -291,6 +291,8 @@ a{color:inherit}
 .pcard .seg__price .cur{display:none}
 .pcard .seg__btn{min-height:46px}
 .pcard .seg{flex:none;margin-top:auto}
+/* ما لها أحجام واللي جنبها لها (أصابع الجبن جنب الميني بيتزا)؟ اسمها وسعرها في نص مكانهم، بدل فراغ تحتهم */
+.grid:has(.seg) > .pcard:not(:has(.seg)) .pcard__body{justify-content:center}
 .pcard .seg + .pcard__foot{margin-top:0}
 .pcard.is-wobble .photo{animation:wobble .55s var(--ease-out)}
 @keyframes wobble{0%{transform:none}35%{transform:rotate(-5deg) scale(1.04)}70%{transform:rotate(3deg)}100%{transform:none}}
@@ -334,6 +336,7 @@ a{color:inherit}
 .seg__thumb{position:absolute;inset-block:3px;inset-inline-start:3px;width:calc((100% - 6px) / var(--n));border-radius:12px;background:var(--walnut-700);box-shadow:0 2px 0 rgba(28,16,10,.35);transform:translateX(calc(var(--i) * -100%));transition:transform .5s var(--ease-out)}
 .seg__btn{position:relative;z-index:1;display:grid;justify-items:center;gap:0;min-height:48px;padding:5px 2px;border:0;border-radius:12px;background:none;color:var(--ink-soft);line-height:1.1;cursor:pointer;transition:color .35s var(--ease-out);-webkit-tap-highlight-color:transparent}
 .seg__label{font-weight:700;font-size:.92rem}
+.seg__count{font-weight:700;font-size:.92rem;line-height:1.25;white-space:nowrap}      /* كم حبة في الحجم */
 .seg__price{display:inline-flex;align-items:baseline;gap:3px;color:var(--ink)}
 .seg__price .num{font-size:1.24rem}
 .seg__price .cur{font-size:.7rem;font-weight:700}
@@ -343,7 +346,7 @@ a{color:inherit}
 /* شارة الكمية على الحجم: صغيرة وفوق الحافة عشان ما تغطي اسم الحجم */
 .seg__badge{top:-9px;inset-inline-end:-3px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;font-size:.74rem;box-shadow:0 0 0 2px var(--cream-50)}
 /* الجوال الصغير مرة: كلمة الحجم أصغر شوي عشان تبقى داخل زرها */
-@media (max-width:349.98px){.pcard .seg__label{font-size:.78rem}}
+@media (max-width:349.98px){.pcard .seg__label,.pcard .seg__count{font-size:.78rem}}
 
 /* نوع الخبز */
 .seg--bread{flex:none;width:min(100%,300px);margin:0 auto 16px;box-shadow:inset 0 0 0 1px rgba(138,84,51,.22)}
@@ -840,6 +843,9 @@ html.no-motion .pdlg__media img{animation:none !important}
      --per = كم بطاقة في الصف، و--items = كم صنف في القسم */
   .grid{gap:16px;max-width:calc(var(--per,4) * 228px + (var(--per,4) - 1) * 16px);margin-inline:auto}
   .grid > .pcard{flex:0 1 min(228px, (100% - 33px) / 3)}
+  /* قسم فيه أربع بطاقات والصف ما يسع إلا ثلاث (الآيباد بالطول): ثنتين ثنتين، بدل وحدة تبقى لحالها. من 960px وفوق الأربع في صف */
+  .grid:has(> .pcard:nth-child(4):last-child){max-width:max(2 * min(228px, (100% - 33px) / 3) + 16px, min(960px, (100% - 959.9px) * 9999))}
+  .grid:has(> .pcard:nth-child(4):last-child) > .pcard{flex-basis:min(228px, 50% - 8px)}
   .pcard__name{font-size:clamp(1.12rem,2.65vw,1.24rem)}   /* البطاقة أضيق تحت 750px، والاسم يصغر معها شوي */
   /* قسمين صغار جنب بعض: بطاقاتهم صف واحد بالنص بنفس المسافات. لو ما كفّى العرض ينزل الثاني تحته */
   .sec-row{grid-column:1 / -1;display:flex;flex-wrap:wrap;justify-content:center;gap:0 16px}

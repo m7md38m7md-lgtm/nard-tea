@@ -274,6 +274,7 @@
     'سمبوسة دجاج': 'Chicken samosas',
     'سمبوسة جبن': 'Cheese samosas',
     'أصابع جبن': 'Cheese fingers',
+    'ميني بيتزا': 'Mini pizzas',
     'ورق عنب': 'Stuffed vine leaves',
     'فتة ورق عنب': 'Vine leaves fatteh',
 
@@ -299,6 +300,8 @@
     'صغير': 'Small',
     'وسط': 'Medium',
     'كبير': 'Large',
+    '# حبات': '# pieces',
+    '# حبة': '# pieces',
     'نوع الخبز': 'Bread',
     'خبز أبيض': 'White bread',
     'خبز بر': 'Whole wheat',

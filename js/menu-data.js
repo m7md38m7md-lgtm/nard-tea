@@ -105,7 +105,7 @@ window.NARD = {
       'بلح':          ['balah-grilled', 'balah-fried'],
       'حلا':          ['kunafa-cheese', 'kunafa-mixed', 'kunafa-plain', 'khaliya-plain', 'balah-grilled'],
       'ورق وفتة':     ['grape-leaves', 'grape-fatteh'],
-      'مالح':         ['samosa-chicken', 'samosa-cheese', 'grape-leaves@وسط', 'grape-fatteh'],
+      'مالح':         ['samosa-chicken', 'samosa-cheese', 'mini-pizza@صغير', 'grape-leaves@وسط', 'grape-fatteh'],
       'مدورة مالحة':  ['madoora-egg', 'madoora-shakshuka', 'madoora-labneh-zaatar', 'madoora-cheese', 'madoora-special', 'madoora-chicken', 'madoora-tuna'],
       'شاي لك':       ['tea-nard-cup', 'tea-glass'],
       'أي كوب حار':   ['tea-paper-cup', 'tea-nard-cup', 'karak']
@@ -120,6 +120,7 @@ window.NARD = {
     // الصحن أو البراد يكفي كم واحد. 'kunafa@كبير' = كل أنواع الكنافة الكبيرة
     feeds: {
       'samosa': 3, 'cheese-fingers': 2, 'nuts': 3,
+      'mini-pizza@صغير': 3, 'mini-pizza@كبير': 6,
       'grape-leaves@صغير': 2, 'grape-leaves@وسط': 3, 'grape-fatteh': 3,
       'kunafa@صغير': 2, 'kunafa@وسط': 3, 'kunafa@كبير': 5,
       'luqaimat@صغير': 3, 'luqaimat@وسط': 4, 'luqaimat@كبير': 6,
@@ -424,7 +425,13 @@ window.NARD = {
       items: [
         { id: 'samosa-chicken', name: 'سمبوسة دجاج', photo: 'assets/menu/samosa.webp', open: 'chicken', price: 10 },
         { id: 'samosa-cheese',  name: 'سمبوسة جبن', photo: 'assets/menu/samosa.webp', open: 'cheese', price: 10 },
-        { id: 'cheese-fingers', name: 'أصابع جبن', photo: 'assets/menu/cheese-fingers.webp', open: 'cheese', price: 5 }
+        { id: 'cheese-fingers', name: 'أصابع جبن', photo: 'assets/menu/cheese-fingers.webp', open: 'cheese', price: 5 },
+        /* pieces = كم حبة في الحجم: ينكتب في زر الحجم (8 حبات، 16 حبة) */
+        { id: 'mini-pizza', name: 'ميني بيتزا', photo: 'assets/menu/mini-pizza.webp',
+          sizes: [
+            { label: 'صغير', pieces: 8,  price: 15, photo: 'assets/menu/mini-pizza-s.webp' },
+            { label: 'كبير', pieces: 16, price: 25 }
+          ] }
       ]
     },
     {

@@ -115,16 +115,18 @@
 
   /* اختيار الحجم (أو نوع الخبز): كل خيار بسعره ومفتاحه */
   const choicesOf = (it, c) => {
-    if (it.sizes) return it.sizes.map(s => ({ label: s.label, price: s.price, key: `${it.id}@${s.label}` }));
+    if (it.sizes) return it.sizes.map(s => ({ label: s.label, pieces: s.pieces, price: s.price, key: `${it.id}@${s.label}` }));
     if (c && c.bread) return [{ label: c.bread.white, price: it.price, key: it.id }, { label: c.bread.burr, price: it.priceBurr, key: `${it.id}@burr` }];
     return null;
   };
+  const piecesText = n => `${n} ${n % 100 >= 3 && n % 100 <= 10 ? 'حبات' : 'حبة'}`;      // 8 حبات، 16 حبة
   const segFrom = (opts, name, aria, sel = 0) => `
     <div class="seg" role="group" aria-label="${esc(aria)}" style="--n:${opts.length};--i:${sel}">
       <span class="seg__thumb" aria-hidden="true"></span>
       ${opts.map((o, i) => `
       <button class="seg__btn" type="button" data-i="${i}" data-price="${o.price}" data-key="${esc(o.key)}" data-label="${esc(`${name} ${o.label}`)}" aria-pressed="${i === sel}">
         <span class="seg__label">${esc(o.label)}</span>
+        ${o.pieces ? `<span class="seg__count">${piecesText(o.pieces)}</span>` : ''}
         <span class="seg__price"><b class="num">${o.price}</b><span class="cur">${CUR}</span></span>
         <span class="seg__badge num" hidden></span>
       </button>`).join('')}

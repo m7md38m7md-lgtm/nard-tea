@@ -163,6 +163,7 @@ html[dir="ltr"] .cartbar{padding-inline:12px 14px}
 @media (max-width:519.98px){
   html[dir="ltr"] .pcard .seg__label{font-size:0;line-height:1.05}
   html[dir="ltr"] .pcard .seg__label::first-letter{font-size:.98rem;font-weight:800}
+  html[dir="ltr"] .pcard .seg__count{font-size:clamp(.74rem, 3.4vw, .86rem)}      /* 16 pieces أطول من 16 حبة */
 }
 /* الفوتر: الروابط تلتف */
 html[dir="ltr"] .foot__legal{grid-template-columns:minmax(0,1fr)}
